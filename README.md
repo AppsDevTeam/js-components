@@ -110,6 +110,18 @@ After callback is invoked after successed submit.
 <button ... data-adt-submit-form-before-callback="myConfirm" data-adt-submit-form-after-callback="myAlert">Submit</button>
 ```
 
+When the request fails, an error alert is prepended to the form. A `text/plain` response body is shown as it is,
+otherwise a generic message. Both messages can be translated in the `submit-form` key of `data-adt-js-components`:
+
+```html
+<body data-adt-js-components='{"submit-form": {
+	"networkErrorMessage": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.",
+	"serverErrorMessage": "Server odpověděl chybou (HTTP %status%)."
+}}'>
+```
+
+`networkErrorMessage` is shown when no response arrived at all (dropped connection, proxy, browser refusing the upload).
+
 ### Ajax Select
 
 Attribute `data-adt-ajax-select` must be included in your HTML!
