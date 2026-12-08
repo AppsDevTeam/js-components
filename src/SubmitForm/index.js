@@ -45,6 +45,21 @@ function scrollToFirstError(form) {
 	scrollParent.scrollBy({top: el.getBoundingClientRect().top - 100, behavior: 'smooth'});
 }
 
+function getErrorMessage(xhr, options) {
+	// no response at all (dropped connection, proxy, browser refusing the upload) - jQuery leaves
+	// responseText undefined and the form showed just "undefined"
+	if (!xhr.status) {
+		return options.networkErrorMessage || 'The server could not be reached. Check your connection and try again.';
+	}
+
+	// the body comes from the server or a proxy - never parsed as HTML, an error page would only show its source
+	if ((xhr.getResponseHeader('Content-Type') || '').startsWith('text/plain') && xhr.responseText) {
+		return xhr.responseText.slice(0, 1000);
+	}
+
+	return (options.serverErrorMessage || 'The server responded with an error (HTTP %status%).').replace('%status%', xhr.status);
+}
+
 function run(options) {
 	function applyEventHandlers(el) {
 		$(el).find('input, textarea, select').on('input', function(e) {
@@ -179,7 +194,10 @@ function run(options) {
 		error: function (xhr, status, error, settings) {
 			if (settings.nette && settings.nette.form && settings.nette.form.attr('data-adt-submit-form') !== undefined) {
 				if (status !== 'abort') {
-					settings.nette.form.prepend('<div class="alert alert-danger">' + xhr.responseText + '</div>');
+					const errorAlert = document.createElement('div');
+					errorAlert.className = 'alert alert-danger';
+					errorAlert.textContent = getErrorMessage(xhr, options);
+					settings.nette.form.prepend(errorAlert);
 				}
 
 				settings.nette.el.html(settings.nette.el.data('originalContent'));
