@@ -2,6 +2,7 @@ import naja from 'naja';
 import Nette from 'nette-forms';
 import observe from '../observe';
 import { resolveCallback } from '../callbacks';
+import { sanitizeHtml } from '../sanitizeHtml';
 
 function isList(el) {
 	return el.type === 'checkbox' && el.name.endsWith('[]') || el.type === 'radio';
@@ -107,6 +108,24 @@ function unlock(form, force = false) {
 // the form may be replaced by the redrawn snippet
 function currentForm(form) {
 	return form.isConnected || !form.id ? form : document.getElementById(form.id) || form;
+}
+
+// the body of an error response comes from the server or a proxy (an error page, maintenance) - HTML only
+// through sanitizeHtml(), never inserted as it is
+async function errorMessage(error, response) {
+	const type = (response?.headers.get('Content-Type') || '').toLowerCase();
+	if (response && !response.bodyUsed && (type.startsWith('text/plain') || type.startsWith('text/html'))) {
+		try {
+			const body = await response.text();
+			const message = type.startsWith('text/html') ? sanitizeHtml(body) : body.slice(0, 1000).trim();
+			if (message) {
+				return message;
+			}
+		} catch {
+			// the body could not be read, the error message stays
+		}
+	}
+	return error.message;
 }
 
 function run(options) {
@@ -240,14 +259,10 @@ function run(options) {
 			return;
 		}
 
-		// the body of an error response comes from the server or a proxy - never parsed as HTML (an
-		// error page would also only show as its source), plain text only
-		const isText = response && !response.bodyUsed && (response.headers.get('Content-Type') || '').startsWith('text/plain');
-		const message = isText ? (await response.text()).slice(0, 1000) : error.message;
 		const form = currentForm(context.form);
 		const alert = document.createElement('div');
 		alert.className = 'alert alert-danger';
-		alert.textContent = message;
+		alert.append(await errorMessage(error, response));
 		form.prepend(alert);
 		scrollToFirstError(form);
 	});

@@ -220,6 +220,21 @@ return a truthy value. The after callback runs after a successful submit with `(
 <button ... data-adt-submit-form-before-callback="myConfirm" data-adt-submit-form-after-callback="myAlert">Submit</button>
 ```
 
+When the AJAX submit fails, the form shows an `alert alert-danger` with the body of the error response: `text/plain`
+as text, `text/html` through `sanitizeHtml()` - only text, links (`http:`, `https:`, `mailto:` or relative; a link to
+another origin opens in a new tab) and `strong`, `b`, `em`, `i`, `br`, `p`, `ul`, `ol`, `li`, `code` without any other
+attribute, at most 1000 characters. Scripts, styles and embedded content are dropped with their content, other
+elements are replaced by their text, so a whole error page of a proxy ends up as a short text. Another type or an
+empty result shows the error of Naja (e.g. `HTTP 500: `). The production error page can therefore send a simple HTML
+message, e.g. with a link to the support.
+
+`sanitizeHtml(html, {maxLength, maxNodes, baseUrl})` is exported for other untrusted HTML; it returns a
+`DocumentFragment` of new elements to `append()`, or `null` when nothing readable is left.
+
+```
+import { sanitizeHtml } from 'adt-js-components';
+```
+
 ### Ajax Select
 
 `data-adt-ajax-select` (adt/ajax-select) - Tom Select loading the items from the server. Selects out of the viewport

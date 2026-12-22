@@ -4,7 +4,7 @@
   "description": "JavaScript components for Nette framework",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON 'tests/*.test.mjs'"
   },
   "repository": {
     "type": "git",
@@ -31,5 +31,8 @@
   "bugs": {
     "url": "https://github.com/AppsDevTeam/js-components/issues"
   },
-  "homepage": "https://github.com/AppsDevTeam/js-components#readme"
+  "homepage": "https://github.com/AppsDevTeam/js-components#readme",
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
 }
