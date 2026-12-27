@@ -22,6 +22,7 @@ import 'hugerte/plugins/table';
 import naja from 'naja';
 import observe from '../observe';
 import dataOptions from '../data';
+import keepUnchanged from './keepUnchanged';
 import cs from './langs/cs';
 
 const SELECTOR = 'textarea[data-adt-huge-rte]';
@@ -83,6 +84,7 @@ function config(target) {
 		skin_url: isDark() ? 'dark' : 'default',
 		content_css: isDark() ? 'dark' : 'default',
 		setup: (editor) => {
+			keepUnchanged(editor, target);
 			editor.on('change input NodeChange', () => editor.save());
 		},
 	};
