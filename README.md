@@ -181,7 +181,9 @@ flatpickr, `type="time"` only the time, the language from `<html lang>`.
 TinyMCE 6). Everything is bundled (skins, icons, plugins `autolink code fullscreen image link lists media nonbreaking
 table`), nothing is loaded from the server. The language follows `<html lang>` (Czech is our own translation, any
 other language stays English), the skin follows `data-bs-theme` of `<html>` - the editor is rebuilt when it changes.
-The textarea is kept in sync while typing and before every Naja request.
+The textarea is kept in sync while typing and before every Naja request. As long as nobody edits the content, the
+textarea keeps the value from the server - the editor would otherwise rewrite it in its own form of the HTML (plain
+text wrapped in `<p>`, other indentation and styles) by saving an untouched form.
 
 The options are [TinyMCE 6 settings](https://www.tiny.cloud/docs/tinymce/6/) - for all editors in
 `data-adt-js-components` under `huge-rte`, for one editor in the attribute (`data-adt-huge-rte='{"min_height": 500}'`).
